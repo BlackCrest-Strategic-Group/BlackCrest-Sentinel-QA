@@ -1,4 +1,5 @@
 const PurchaseOrder = require('../models/PurchaseOrder');
+const Counter = require('../models/Counter');
 
 async function list(req, res) {
   const { status, supplierId } = req.query;
@@ -10,8 +11,8 @@ async function list(req, res) {
 }
 
 async function create(req, res) {
-  const count = await PurchaseOrder.countDocuments({ tenantId: req.tenantId });
-  const poNumber = `PO-${String(count + 1).padStart(5, '0')}`;
+  const seq = await Counter.next(`po:${req.tenantId}`);
+  const poNumber = `PO-${String(seq).padStart(5, '0')}`;
   const po = await PurchaseOrder.create({ ...req.body, tenantId: req.tenantId, poNumber, createdBy: req.user.id });
   res.status(201).json(po);
 }

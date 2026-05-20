@@ -1,9 +1,11 @@
 const { log } = require('../services/auditService');
 
 function tenantMiddleware(req, res, next) {
-  const tenantId = req.headers['x-tenant-id'];
+  // Tenant identity comes from the verified JWT, not a user-controlled header,
+  // to prevent cross-tenant access by swapping the x-tenant-id header.
+  const tenantId = req.user?.tenantId;
   if (!tenantId) {
-    return res.status(400).json({ error: 'x-tenant-id header required' });
+    return res.status(401).json({ error: 'Tenant context missing from token' });
   }
   req.tenantId = tenantId;
 
