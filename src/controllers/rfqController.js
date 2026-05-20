@@ -1,4 +1,5 @@
 const RFQ = require('../models/RFQ');
+const Counter = require('../models/Counter');
 
 async function list(req, res) {
   const rfqs = await RFQ.find({ tenantId: req.tenantId }).sort({ createdAt: -1 }).populate('createdBy', 'email firstName lastName');
@@ -6,8 +7,8 @@ async function list(req, res) {
 }
 
 async function create(req, res) {
-  const count = await RFQ.countDocuments({ tenantId: req.tenantId });
-  const rfqNumber = `RFQ-${String(count + 1).padStart(5, '0')}`;
+  const seq = await Counter.next(`rfq:${req.tenantId}`);
+  const rfqNumber = `RFQ-${String(seq).padStart(5, '0')}`;
   const rfq = await RFQ.create({ ...req.body, tenantId: req.tenantId, rfqNumber, createdBy: req.user.id });
   res.status(201).json(rfq);
 }

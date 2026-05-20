@@ -1,6 +1,7 @@
 const NonConformance = require('../models/NonConformance');
 const ComplianceDocument = require('../models/ComplianceDocument');
 const AuditLog = require('../models/AuditLog');
+const Counter = require('../models/Counter');
 const complianceService = require('../services/complianceService');
 const aiService = require('../services/aiService');
 
@@ -47,8 +48,8 @@ async function listNonConformances(req, res) {
 }
 
 async function createNonConformance(req, res) {
-  const count = await NonConformance.countDocuments({ tenantId: req.tenantId });
-  const ncNumber = `NC-${String(count + 1).padStart(5, '0')}`;
+  const seq = await Counter.next(`nc:${req.tenantId}`);
+  const ncNumber = `NC-${String(seq).padStart(5, '0')}`;
   const nc = await NonConformance.create({ ...req.body, tenantId: req.tenantId, ncNumber, reportedBy: req.user.id });
   res.status(201).json(nc);
 }
